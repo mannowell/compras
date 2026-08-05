@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom';
-import { Container, AppBar, Toolbar, Typography, Button, CssBaseline, ThemeProvider, createTheme } from '@mui/material';
+import { Container, AppBar, Toolbar, Typography, Button, CssBaseline, ThemeProvider, createTheme, Box, CircularProgress } from '@mui/material';
 import ShoppingList from './components/ShoppingList';
 import Stock from './components/Stock';
 import Promotions from './components/Promotions';
 import Reports from './components/Reports';
+import Home from './components/Home';
+import { ensureSeed } from './seed';
 
 // Tema personalizado para melhorar a interface
 const theme = createTheme({
@@ -20,10 +22,23 @@ const theme = createTheme({
   },
 });
 
-// Componente de placeholder para Home
-const Home = () => <Typography variant="h4">Bem-vindo ao Gerenciador de Compras</Typography>;
-
 function App() {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    ensureSeed()
+      .catch(err => console.error('Falha ao semear dados:', err))
+      .finally(() => setReady(true));
+  }, []);
+
+  if (!ready) {
+    return (
+      <Box display="flex" justifyContent="center" alignItems="center" minHeight="100vh">
+        <CircularProgress />
+      </Box>
+    );
+  }
+
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
@@ -31,11 +46,11 @@ function App() {
         <AppBar position="static">
           <Toolbar>
             <Typography variant="h6" style={{ flexGrow: 1 }}>
-              Gerenciador de Compras
+              🛒 Gestor de Compras
             </Typography>
-            <Button color="inherit" component={Link} to="/">Home</Button>
+            <Button color="inherit" component={Link} to="/">Início</Button>
             <Button color="inherit" component={Link} to="/lista">Lista</Button>
-            <Button color="inherit" component={Link} to="/estoque">Estoque</Button>
+            <Button color="inherit" component={Link} to="/estoque">Stock</Button>
             <Button color="inherit" component={Link} to="/promocoes">Promoções</Button>
             <Button color="inherit" component={Link} to="/relatorios">Relatórios</Button>
           </Toolbar>

@@ -41,7 +41,7 @@
         </ion-item-sliding>
       </ion-list>
 
-      <ion-modal v-model="isModalOpen">
+      <ion-modal :is-open="isModalOpen" @ion-modal-did-dismiss="closeModal">
         <ion-header>
           <ion-toolbar>
             <ion-title>Adicionar Item</ion-title>
@@ -81,7 +81,7 @@
       </ion-modal>
     </ion-content>
 
-    <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab slot="fixed" vertical="bottom" horizontal="end" class="fab-acima-tabbar">
       <ion-fab-button @click="addItem">
         <ion-icon :icon="addOutline" />
       </ion-fab-button>
@@ -257,3 +257,9 @@ export default defineComponent({
   }
 })
 </script>
+
+<style scoped>
+.fab-acima-tabbar {
+  margin-bottom: 64px;
+}
+</style>

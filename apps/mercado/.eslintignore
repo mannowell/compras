@@ -1,0 +1,70 @@
+# Dependencies
+node_modules
+
+# Build output
+dist
+build
+
+# Coverage directories
+/coverage
+
+# Native platform directories
+/android
+/ios
+/electron
+
+# Cache directories
+.cache
+.temp
+.tmp
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editor directories and files
+.vscode
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Testing
+/coverage
+.nyc_output
+
+# Public directory
+/public
+
+# TypeScript declaration files
+*.d.ts
+
+# Other
+*.md
+*.mdx
+*.svg
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.ico
+*.webp

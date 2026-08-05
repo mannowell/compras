@@ -1,0 +1,17 @@
+{
+  "apps": [{
+    "appId": "76c946d9",
+    "root": ".",
+    "dependencyInstallCommand": "npm install",
+    "webBuildCommand": "npm run build",
+    "androidBuildType": "debug",
+    "android": {
+      "signing": {
+        "storeFile": "release.keystore",
+        "storePassword": "app-mercado",
+        "keyAlias": "app-mercado",
+        "keyPassword": "app-mercado"
+      }
+    }
+  }]
+}

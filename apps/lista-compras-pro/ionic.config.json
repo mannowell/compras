@@ -1,0 +1,8 @@
+{
+  "name": "lista-compras-pro",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "vue-vite",
+  "id": "c806f321"
+}

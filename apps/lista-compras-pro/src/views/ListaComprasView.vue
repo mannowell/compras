@@ -26,7 +26,7 @@
           <div class="stat-label">Listas</div>
         </div>
         <div class="stat-card">
-          <div class="stat-num">{{ itensPendentes }}</div>
+          <div class="stat-num">{{ itensPendentes() }}</div>
           <div class="stat-label">Itens p/ comprar</div>
         </div>
         <div class="stat-card">
@@ -47,7 +47,7 @@
       </div>
 
       <!-- Listas -->
-      <ion-list v-else class="lista-cards">
+      <ion-list v-if="listas.length > 0" class="lista-cards">
         <ion-item-sliding v-for="lista in listas" :key="String(lista.id)">
           <ion-item class="lista-card" :router-link="'/lista/' + lista.id" button>
             <ion-label>

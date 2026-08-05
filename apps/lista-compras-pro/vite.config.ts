@@ -22,10 +22,10 @@ export default defineConfig({
     extensions: ['.mjs', '.js', '.mts', '.ts', '.jsx', '.tsx', '.json', '.vue']
   },
   server: {
-    port: 3001,
+    port: 5173,
     strictPort: true,
     host: true,
-    open: true
+    open: false
   },
   build: {
     target: 'esnext',

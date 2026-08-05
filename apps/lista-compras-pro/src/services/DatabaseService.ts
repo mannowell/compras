@@ -4,6 +4,64 @@ import { Produto, Mercado, ListaCompra, ItemLista, HistoricoPreco } from '../typ
 
 const isTesting = import.meta.env.VITE_CYPRESS_TESTING === 'true'
 const isNative = Capacitor.isNativePlatform()
+const STORAGE_KEY = 'lista-compras-pro-fallback-v1'
+
+interface FallbackData {
+  produtos: Produto[]
+  mercados: Mercado[]
+  listas: ListaCompra[]
+  itens: ItemLista[]
+  historicos: HistoricoPreco[]
+}
+
+function seedData(): FallbackData {
+  const now = new Date()
+  let seedItemId = 100
+  const id = () => seedItemId++
+
+  const mercados: Mercado[] = [
+    { id: 1, nome: 'Continente', endereco: 'Centro Comercial', createdAt: now, updatedAt: now },
+    { id: 2, nome: 'Pingo Doce', endereco: 'Rua Principal', createdAt: now, updatedAt: now },
+    { id: 3, nome: 'Lidl', endereco: 'Zona Industrial', createdAt: now, updatedAt: now },
+  ]
+
+  const produtos: Produto[] = [
+    { id: 1, nome: 'Arroz agulha (1kg)', descricao: 'Grão longo', createdAt: now, updatedAt: now },
+    { id: 2, nome: 'Leite meio-gordo (1L)', descricao: 'Embalagem 1 litro', createdAt: now, updatedAt: now },
+    { id: 3, nome: 'Pão de forma', descricao: 'Fatiado', createdAt: now, updatedAt: now },
+    { id: 4, nome: 'Ovos (6 un)', descricao: 'Classe M', createdAt: now, updatedAt: now },
+    { id: 5, nome: 'Peito de frango (kg)', descricao: 'Congelado', createdAt: now, updatedAt: now },
+    { id: 6, nome: 'Café moído (250g)', descricao: 'Torrado', createdAt: now, updatedAt: now },
+    { id: 7, nome: 'Azeite virgem extra (500ml)', descricao: 'Garrafa', createdAt: now, updatedAt: now },
+    { id: 8, nome: 'Bananas (kg)', descricao: 'Produto fresco', createdAt: now, updatedAt: now },
+    { id: 9, nome: 'Papel higiénico (4 rolos)', descricao: 'Dupla folha', createdAt: now, updatedAt: now },
+    { id: 10, nome: 'Detergente loiça (500ml)', descricao: 'Limão', createdAt: now, updatedAt: now },
+  ]
+
+  const listas: ListaCompra[] = [
+    {
+      id: 1,
+      data: new Date(),
+      mercadoId: 1,
+      status: 'pendente',
+      total: 18.42,
+      createdAt: now,
+      updatedAt: now,
+    },
+  ]
+
+  const itens: ItemLista[] = [
+    { id: id(), listaId: 1, produtoId: 1, quantidade: 2, preco: 1.89, comprado: false, createdAt: now, updatedAt: now },
+    { id: id(), listaId: 1, produtoId: 2, quantidade: 3, preco: 0.89, comprado: false, createdAt: now, updatedAt: now },
+    { id: id(), listaId: 1, produtoId: 3, quantidade: 1, preco: 1.49, comprado: true, createdAt: now, updatedAt: now },
+    { id: id(), listaId: 1, produtoId: 4, quantidade: 1, preco: 1.79, comprado: false, createdAt: now, updatedAt: now },
+    { id: id(), listaId: 1, produtoId: 5, quantidade: 1, preco: 4.99, comprado: false, createdAt: now, updatedAt: now },
+    { id: id(), listaId: 1, produtoId: 6, quantidade: 1, preco: 2.39, comprado: true, createdAt: now, updatedAt: now },
+    { id: id(), listaId: 1, produtoId: 7, quantidade: 1, preco: 4.99, comprado: false, createdAt: now, updatedAt: now },
+  ]
+
+  return { produtos, mercados, listas, itens, historicos: [] }
+}
 
 export class DatabaseService {
   private static instance: DatabaseService
@@ -12,13 +70,7 @@ export class DatabaseService {
   private initialized = false
   private initError: Error | null = null
   private fallbackMode = false
-  private fallbackData: {
-    produtos: Produto[]
-    mercados: Mercado[]
-    listas: ListaCompra[]
-    itens: ItemLista[]
-    historicos: HistoricoPreco[]
-  } = {
+  private fallbackData: FallbackData = {
     produtos: [],
     mercados: [],
     listas: [],
@@ -46,6 +98,47 @@ export class DatabaseService {
     return this.initError
   }
 
+  // ---- Persistência web (localStorage) ----
+  private saveToStorage(): void {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.fallbackData))
+    } catch (e) {
+      console.warn('Falha ao guardar no localStorage:', e)
+    }
+  }
+
+  private loadFromStorage(): void {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY)
+      if (raw) {
+        const parsed = JSON.parse(raw)
+        if (parsed && typeof parsed === 'object') {
+          const rev = (rows: any[]): any[] =>
+            (rows || []).map(r => ({
+              ...r,
+              data: r.data ? new Date(r.data) : undefined,
+              createdAt: r.createdAt ? new Date(r.createdAt) : new Date(),
+              updatedAt: r.updatedAt ? new Date(r.updatedAt) : new Date(),
+            }))
+          this.fallbackData = {
+            produtos: rev(parsed.produtos),
+            mercados: rev(parsed.mercados),
+            listas: rev(parsed.listas),
+            itens: rev(parsed.itens),
+            historicos: rev(parsed.historicos),
+          }
+          return
+        }
+      }
+      // Primeira execução: semear dados de exemplo
+      const seed = seedData()
+      this.fallbackData = seed
+      this.saveToStorage()
+    } catch (e) {
+      console.warn('Falha ao carregar do localStorage:', e)
+    }
+  }
+
   async init(): Promise<void> {
     if (this.initialized) return
     if (isTesting) {
@@ -59,6 +152,7 @@ export class DatabaseService {
       if (!isNative) {
         console.warn('Running on web platform - SQLite native not available, using fallback mode')
         this.fallbackMode = true
+        this.loadFromStorage()
         this.initialized = true
 
         return
@@ -129,12 +223,25 @@ export class DatabaseService {
       this.initError = error as Error
       console.error('Database initialization failed, enabling fallback mode:', error)
       this.fallbackMode = true
+      this.loadFromStorage()
       this.initialized = true
     }
   }
 
+  private nextFallbackId(rows: Array<{ id?: number }>): number {
+    return rows.reduce((max, r) => Math.max(max, r.id ?? 0), 0) + 1
+  }
+
   // Produtos
   async addProduto(produto: Omit<Produto, 'id' | 'createdAt' | 'updatedAt'>): Promise<number> {
+    if (this.fallbackMode) {
+      const id = this.nextFallbackId(this.fallbackData.produtos)
+      const now = new Date()
+      this.fallbackData.produtos.push({ id, ...produto, createdAt: now, updatedAt: now })
+      this.saveToStorage()
+
+      return id
+    }
     const now = new Date().toISOString()
     const result = await this.db.run(
       'INSERT INTO produtos (nome, descricao, createdAt, updatedAt) VALUES (?, ?, ?, ?)',
@@ -155,6 +262,14 @@ export class DatabaseService {
 
   // Mercados
   async addMercado(mercado: Omit<Mercado, 'id' | 'createdAt' | 'updatedAt'>): Promise<number> {
+    if (this.fallbackMode) {
+      const id = this.nextFallbackId(this.fallbackData.mercados)
+      const now = new Date()
+      this.fallbackData.mercados.push({ id, ...mercado, createdAt: now, updatedAt: now })
+      this.saveToStorage()
+
+      return id
+    }
     const now = new Date().toISOString()
     const result = await this.db.run(
       'INSERT INTO mercados (nome, endereco, createdAt, updatedAt) VALUES (?, ?, ?, ?)',
@@ -177,6 +292,14 @@ export class DatabaseService {
   async addListaCompra(
     lista: Omit<ListaCompra, 'id' | 'createdAt' | 'updatedAt'>
   ): Promise<number> {
+    if (this.fallbackMode) {
+      const id = this.nextFallbackId(this.fallbackData.listas)
+      const now = new Date()
+      this.fallbackData.listas.push({ id, ...lista, createdAt: now, updatedAt: now })
+      this.saveToStorage()
+
+      return id
+    }
     const now = new Date().toISOString()
     const result = await this.db.run(
       'INSERT INTO listas_compra (data, mercadoId, status, total, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?)',
@@ -197,6 +320,14 @@ export class DatabaseService {
 
   // Itens da Lista
   async addItemLista(item: Omit<ItemLista, 'id' | 'createdAt' | 'updatedAt'>): Promise<number> {
+    if (this.fallbackMode) {
+      const id = this.nextFallbackId(this.fallbackData.itens)
+      const now = new Date()
+      this.fallbackData.itens.push({ id, ...item, createdAt: now, updatedAt: now })
+      this.saveToStorage()
+
+      return id
+    }
     const now = new Date().toISOString()
     const result = await this.db.run(
       'INSERT INTO itens_lista (listaId, produtoId, quantidade, preco, comprado, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?)',
@@ -227,6 +358,19 @@ export class DatabaseService {
 
   // Atualizar Lista
   async updateLista(lista: Partial<ListaCompra> & { id: number }): Promise<void> {
+    if (this.fallbackMode) {
+      const idx = this.fallbackData.listas.findIndex(l => l.id === lista.id)
+      if (idx !== -1) {
+        this.fallbackData.listas[idx] = {
+          ...this.fallbackData.listas[idx],
+          ...lista,
+          updatedAt: new Date(),
+        }
+        this.saveToStorage()
+      }
+
+      return
+    }
     const now = new Date().toISOString()
     const fields: string[] = []
     const values: any[] = []
@@ -258,6 +402,19 @@ export class DatabaseService {
 
   // Atualizar Item da Lista
   async updateItemLista(item: Partial<ItemLista> & { id: number }): Promise<void> {
+    if (this.fallbackMode) {
+      const idx = this.fallbackData.itens.findIndex(i => i.id === item.id)
+      if (idx !== -1) {
+        this.fallbackData.itens[idx] = {
+          ...this.fallbackData.itens[idx],
+          ...item,
+          updatedAt: new Date(),
+        }
+        this.saveToStorage()
+      }
+
+      return
+    }
     const now = new Date().toISOString()
     const fields: string[] = []
     const values: any[] = []
@@ -285,17 +442,40 @@ export class DatabaseService {
 
   // Excluir Item da Lista
   async deleteItemLista(itemId: number): Promise<void> {
+    if (this.fallbackMode) {
+      this.fallbackData.itens = this.fallbackData.itens.filter(i => i.id !== itemId)
+      this.saveToStorage()
+
+      return
+    }
     await this.db.run('DELETE FROM itens_lista WHERE id = ?', [itemId])
   }
 
   // Excluir Lista de Compra
   async deleteListaCompra(listaId: number): Promise<void> {
+    if (this.fallbackMode) {
+      this.fallbackData.itens = this.fallbackData.itens.filter(i => i.listaId !== listaId)
+      this.fallbackData.listas = this.fallbackData.listas.filter(l => l.id !== listaId)
+      this.saveToStorage()
+
+      return
+    }
     await this.db.run('DELETE FROM itens_lista WHERE listaId = ?', [listaId])
     await this.db.run('DELETE FROM listas_compra WHERE id = ?', [listaId])
   }
 
   // Excluir Produto
   async deleteProduto(produtoId: number): Promise<void> {
+    if (this.fallbackMode) {
+      this.fallbackData.itens = this.fallbackData.itens.filter(i => i.produtoId !== produtoId)
+      this.fallbackData.historicos = this.fallbackData.historicos.filter(
+        h => h.produtoId !== produtoId
+      )
+      this.fallbackData.produtos = this.fallbackData.produtos.filter(p => p.id !== produtoId)
+      this.saveToStorage()
+
+      return
+    }
     await this.db.run('DELETE FROM itens_lista WHERE produtoId = ?', [produtoId])
     await this.db.run('DELETE FROM historico_precos WHERE produtoId = ?', [produtoId])
     await this.db.run('DELETE FROM produtos WHERE id = ?', [produtoId])
@@ -303,6 +483,16 @@ export class DatabaseService {
 
   // Excluir Mercado
   async deleteMercado(mercadoId: number): Promise<void> {
+    if (this.fallbackMode) {
+      this.fallbackData.historicos = this.fallbackData.historicos.filter(
+        h => h.mercadoId !== mercadoId
+      )
+      this.fallbackData.listas = this.fallbackData.listas.filter(l => l.mercadoId !== mercadoId)
+      this.fallbackData.mercados = this.fallbackData.mercados.filter(m => m.id !== mercadoId)
+      this.saveToStorage()
+
+      return
+    }
     await this.db.run('DELETE FROM historico_precos WHERE mercadoId = ?', [mercadoId])
     await this.db.run('DELETE FROM listas_compra WHERE mercadoId = ?', [mercadoId])
     await this.db.run('DELETE FROM mercados WHERE id = ?', [mercadoId])
@@ -310,6 +500,19 @@ export class DatabaseService {
 
   // Atualizar Produto
   async updateProduto(produto: Partial<Produto> & { id: number }): Promise<void> {
+    if (this.fallbackMode) {
+      const idx = this.fallbackData.produtos.findIndex(p => p.id === produto.id)
+      if (idx !== -1) {
+        this.fallbackData.produtos[idx] = {
+          ...this.fallbackData.produtos[idx],
+          ...produto,
+          updatedAt: new Date(),
+        }
+        this.saveToStorage()
+      }
+
+      return
+    }
     const now = new Date().toISOString()
     const fields: string[] = []
     const values: any[] = []
@@ -335,6 +538,14 @@ export class DatabaseService {
   async addHistoricoPreco(
     historico: Omit<HistoricoPreco, 'id' | 'createdAt' | 'updatedAt'>
   ): Promise<number> {
+    if (this.fallbackMode) {
+      const id = this.nextFallbackId(this.fallbackData.historicos)
+      const now = new Date()
+      this.fallbackData.historicos.push({ id, ...historico, createdAt: now, updatedAt: now })
+      this.saveToStorage()
+
+      return id
+    }
     const now = new Date().toISOString()
     const result = await this.db.run(
       'INSERT INTO historico_precos (produtoId, mercadoId, preco, data, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?)',

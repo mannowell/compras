@@ -23,6 +23,11 @@ const routes: Array<RouteRecordRaw> = [
     component: () => import('../views/DetalhesListaView.vue')
   },
   {
+    path: '/promocoes',
+    name: 'Promocoes',
+    component: () => import('../views/PromocoesView.vue')
+  },
+  {
     path: '/produtos',
     name: 'Produtos',
     component: () => import('../views/ProdutosView.vue')

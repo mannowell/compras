@@ -15,6 +15,13 @@
           <ion-label>Listas de Compras</ion-label>
         </ion-item>
 
+        <ion-item router-link="/promocoes" @click="closeMenu">
+          <template #start>
+            <ion-icon :icon="flameOutline" />
+          </template>
+          <ion-label>Promoções</ion-label>
+        </ion-item>
+
         <ion-item router-link="/produtos" @click="closeMenu">
           <template #start>
             <ion-icon :icon="cubeOutline" />
@@ -47,7 +54,7 @@ import {
   IonIcon,
   menuController
 } from '@ionic/vue'
-import { listOutline, cubeOutline, storefront } from 'ionicons/icons'
+import { listOutline, cubeOutline, storefront, flameOutline } from 'ionicons/icons'
 
 export default defineComponent({
   name: 'MenuLateral',
@@ -71,7 +78,8 @@ export default defineComponent({
       closeMenu,
       listOutline,
       cubeOutline,
-      storefront
+      storefront,
+      flameOutline
     }
   }
 })

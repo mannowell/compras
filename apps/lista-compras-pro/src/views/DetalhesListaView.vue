@@ -4,7 +4,9 @@
       <ion-toolbar>
         <template #start>
           <ion-buttons>
-            <ion-back-button default-href="/" />
+            <ion-button @click="voltar">
+              <ion-icon :icon="arrowBackOutline" />
+            </ion-button>
           </ion-buttons>
         </template>
         <ion-title>Detalhes da Lista</ion-title>
@@ -90,7 +92,7 @@
 <script lang="ts">
 import { defineComponent, ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { addOutline, checkmarkOutline } from 'ionicons/icons'
+import { addOutline, checkmarkOutline, arrowBackOutline } from 'ionicons/icons'
 import {
   IonPage,
   IonHeader,
@@ -102,7 +104,6 @@ import {
   IonLabel,
   IonCheckbox,
   IonButtons,
-  IonBackButton,
   IonIcon,
   IonItemSliding,
   IonItemOptions,
@@ -131,7 +132,6 @@ export default defineComponent({
     IonLabel,
     IonButton,
     IonButtons,
-    IonBackButton,
     IonIcon,
     IonCheckbox,
     IonItemSliding,
@@ -224,6 +224,14 @@ export default defineComponent({
       router.back()
     }
 
+    const voltar = () => {
+      if (window.history.length > 1) {
+        router.back()
+      } else {
+        router.push('/listas')
+      }
+    }
+
     onMounted(() => {
       loadData()
     })
@@ -241,8 +249,10 @@ export default defineComponent({
       toggleComprado,
       todosItensComprados,
       concluirLista,
+      voltar,
       addOutline,
-      checkmarkOutline
+      checkmarkOutline,
+      arrowBackOutline
     }
   }
 })

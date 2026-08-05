@@ -4,7 +4,9 @@
       <ion-toolbar>
         <template #start>
           <ion-buttons>
-            <ion-back-button default-href="/" />
+            <ion-button @click="voltar">
+              <ion-icon :icon="arrowBackOutline" />
+            </ion-button>
           </ion-buttons>
         </template>
         <ion-title>Nova Lista de Compras</ion-title>
@@ -39,6 +41,7 @@
 <script lang="ts">
 import { defineComponent, ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { arrowBackOutline } from 'ionicons/icons'
 import {
   IonPage,
   IonHeader,
@@ -52,7 +55,7 @@ import {
   IonSelectOption,
   IonButton,
   IonButtons,
-  IonBackButton,
+  IonIcon,
   IonDatetime,
   IonDatetimeButton,
   IonModal
@@ -75,7 +78,7 @@ export default defineComponent({
     IonSelectOption,
     IonButton,
     IonButtons,
-    IonBackButton,
+    IonIcon,
     IonDatetime,
     IonDatetimeButton,
     IonModal
@@ -109,6 +112,14 @@ export default defineComponent({
       }
     }
 
+    const voltar = () => {
+      if (window.history.length > 1) {
+        router.back()
+      } else {
+        router.push('/listas')
+      }
+    }
+
     onMounted(() => {
       loadMercados()
     })
@@ -118,7 +129,9 @@ export default defineComponent({
       mercadoId,
       mercados,
       isValid,
-      salvar
+      salvar,
+      voltar,
+      arrowBackOutline
     }
   }
 })

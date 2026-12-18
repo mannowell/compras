@@ -13,7 +13,7 @@
 
     <ion-content :fullscreen="true" class="ion-padding">
       <div class="header-info">
-        <p>Ofertas em destaque nos supermercados — poupa nas tuas listas.</p>
+        <p>Exemplos ilustrativos — preços e validades fictícios, sem fonte real de promoções ligada.</p>
       </div>
 
       <div class="promo-grid">
@@ -76,6 +76,8 @@
     setup() {
       const router = useRouter()
 
+      // Dados de EXEMPLO (ilustrativos). Sem fonte real de promoções ligada;
+      // nunca apresentar como ofertas reais.
       const promos: Promocao[] = [
         {
           id: 1,

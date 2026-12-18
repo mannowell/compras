@@ -14,28 +14,30 @@ interface FallbackData {
   historicos: HistoricoPreco[]
 }
 
+// Dados de EXEMPLO para primeira utilização (fallback web). Preços ilustrativos,
+// não são preços reais de mercado.
 function seedData(): FallbackData {
   const now = new Date()
   let seedItemId = 100
   const id = () => seedItemId++
 
   const mercados: Mercado[] = [
-    { id: 1, nome: 'Continente', endereco: 'Centro Comercial', createdAt: now, updatedAt: now },
-    { id: 2, nome: 'Pingo Doce', endereco: 'Rua Principal', createdAt: now, updatedAt: now },
-    { id: 3, nome: 'Lidl', endereco: 'Zona Industrial', createdAt: now, updatedAt: now },
+    { id: 1, nome: 'Continente', endereco: 'Centro Comercial (exemplo)', createdAt: now, updatedAt: now },
+    { id: 2, nome: 'Pingo Doce', endereco: 'Rua Principal (exemplo)', createdAt: now, updatedAt: now },
+    { id: 3, nome: 'Lidl', endereco: 'Zona Industrial (exemplo)', createdAt: now, updatedAt: now },
   ]
 
   const produtos: Produto[] = [
-    { id: 1, nome: 'Arroz agulha (1kg)', descricao: 'Grão longo', createdAt: now, updatedAt: now },
-    { id: 2, nome: 'Leite meio-gordo (1L)', descricao: 'Embalagem 1 litro', createdAt: now, updatedAt: now },
-    { id: 3, nome: 'Pão de forma', descricao: 'Fatiado', createdAt: now, updatedAt: now },
-    { id: 4, nome: 'Ovos (6 un)', descricao: 'Classe M', createdAt: now, updatedAt: now },
-    { id: 5, nome: 'Peito de frango (kg)', descricao: 'Congelado', createdAt: now, updatedAt: now },
-    { id: 6, nome: 'Café moído (250g)', descricao: 'Torrado', createdAt: now, updatedAt: now },
-    { id: 7, nome: 'Azeite virgem extra (500ml)', descricao: 'Garrafa', createdAt: now, updatedAt: now },
-    { id: 8, nome: 'Bananas (kg)', descricao: 'Produto fresco', createdAt: now, updatedAt: now },
-    { id: 9, nome: 'Papel higiénico (4 rolos)', descricao: 'Dupla folha', createdAt: now, updatedAt: now },
-    { id: 10, nome: 'Detergente loiça (500ml)', descricao: 'Limão', createdAt: now, updatedAt: now },
+    { id: 1, nome: 'Arroz agulha (1kg)', descricao: 'Exemplo — Grão longo', createdAt: now, updatedAt: now },
+    { id: 2, nome: 'Leite meio-gordo (1L)', descricao: 'Exemplo — Embalagem 1 litro', createdAt: now, updatedAt: now },
+    { id: 3, nome: 'Pão de forma', descricao: 'Exemplo — Fatiado', createdAt: now, updatedAt: now },
+    { id: 4, nome: 'Ovos (6 un)', descricao: 'Exemplo — Classe M', createdAt: now, updatedAt: now },
+    { id: 5, nome: 'Peito de frango (kg)', descricao: 'Exemplo — Congelado', createdAt: now, updatedAt: now },
+    { id: 6, nome: 'Café moído (250g)', descricao: 'Exemplo — Torrado', createdAt: now, updatedAt: now },
+    { id: 7, nome: 'Azeite virgem extra (500ml)', descricao: 'Exemplo — Garrafa', createdAt: now, updatedAt: now },
+    { id: 8, nome: 'Bananas (kg)', descricao: 'Exemplo — Produto fresco', createdAt: now, updatedAt: now },
+    { id: 9, nome: 'Papel higiénico (4 rolos)', descricao: 'Exemplo — Dupla folha', createdAt: now, updatedAt: now },
+    { id: 10, nome: 'Detergente loiça (500ml)', descricao: 'Exemplo — Limão', createdAt: now, updatedAt: now },
   ]
 
   const listas: ListaCompra[] = [
